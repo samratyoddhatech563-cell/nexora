@@ -29,6 +29,9 @@ const ERRORS = {
   INVALID_CODE: ['कोड सही नहीं है या पहले इस्तेमाल हो चुका है।', 'Invalid or already-used code.'],
   'Invalid login credentials': ['ईमेल या पासवर्ड गलत है।', 'Wrong email or password.'],
   'User already registered': ['यह ईमेल पहले से रजिस्टर है। लॉगिन करें।', 'This email is already registered. Please log in.'],
+  'Signups not allowed': ['अभी नए खाते बनाना बंद है। कृपया NEXORA टीम से संपर्क करें।', 'New sign-ups are turned off right now. Please contact the NEXORA team.'],
+  'Email not confirmed': ['पहले अपने ईमेल में आया पुष्टि लिंक खोलें।', 'Please confirm your email first.'],
+  'Error sending confirmation email': ['पुष्टि ईमेल नहीं भेजा जा सका। कृपया NEXORA टीम से संपर्क करें।', 'Could not send the confirmation email. Please contact the NEXORA team.'],
 };
 
 export function errText(err, lang = 'hi') {
