@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../lib/auth';
 import { useLang } from '../lib/i18n';
@@ -71,6 +72,9 @@ export default function Profile() {
         {T('संस्था में आपका पद और सदस्य ID केवल संस्था के अधिकृत एडमिन बदल सकते हैं।', 'Your designation and Member ID in an organization can only be changed by its authorized admins.')}
       </p>
       <Button type="submit" size="lg" busy={busy}>{T('सेव करें', 'Save')}</Button>
+      {!profile.is_super_admin && (
+        <Link to="/claim" className="mt-2 text-center text-sm text-muted underline">{T('NEXORA प्लेटफॉर्म एडमिन कोड डालें', 'Enter NEXORA platform admin code')}</Link>
+      )}
     </form>
   );
 }
