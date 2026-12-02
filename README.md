@@ -1,0 +1,48 @@
+# NEXORA
+
+**One Platform. Every Organization.**
+संस्थाओं के लिए डिजिटल प्लेटफॉर्म: संस्था रजिस्ट्रेशन, सदस्यता, डिजिटल ID कार्ड, नियुक्ति पत्र और QR सत्यापन।
+
+## चरण 1 में क्या है (Phase 1)
+
+- **लॉगिन / रजिस्ट्रेशन**: ईमेल + पासवर्ड, मोबाइल नंबर प्रोफाइल में (OTP लॉगिन SMS provider जुड़ने पर)
+- **संस्था रजिस्ट्रेशन**: दस्तावेज़ सहित या बिना; स्थायी Organization ID (`NEX-2026-000001`); स्थितियाँ: Pending Review, Verified, Unverified, More Info Required, Rejected, Suspended
+- **जुड़ना**: Organization ID या आमंत्रण लिंक/QR से (समय-सीमा, अधिकतम उपयोग, बंद करना, नया कोड); हर आवेदन एडमिन की मंज़ूरी से
+- **संस्था एडमिन पैनल**: डैशबोर्ड, आवेदन (स्वीकार / अस्वीकार / और जानकारी), सदस्य (पद, विभाग, क्षेत्र, निलंबन, हटाना, CSV), एडमिन अधिकार (permission-based), सेटिंग्स, QR कोड, गतिविधि लॉग
+- **डिजिटल ID कार्ड**: 6 प्रकार, बल्क जारी, PDF/PNG, QR सत्यापन, इतिहास, रद्द करना
+- **पत्र**: 14 प्रकार (नियुक्ति पत्र, पद पत्र, प्रमाण पत्र…), संपादन योग्य टेम्पलेट, लेटरहेड, हस्ताक्षर, यूनिक दस्तावेज़ नंबर, QR, PDF
+- **सदस्य पैनल**: मेरा ID कार्ड, मेरे पत्र, संस्था की जानकारी
+- **सुपर एडमिन पैनल**: आँकड़े, संस्था समीक्षा, दस्तावेज़ देखना, स्वीकृति/निलंबन
+- **सार्वजनिक सत्यापन पेज**: `/#/verify/<code>`
+- **हिंदी / English**, मोबाइल-फ़र्स्ट, Android ऐप (APK + AAB)
+- कोई भुगतान / लेन-देन मॉड्यूल नहीं (केवल QR प्रदर्शन)
+
+अगले चरण: ग्रुप, चैट, कॉल, मीटिंग, कार्य, स्वयंसेवक, नोटिस/पोल, वेबसाइट बिल्डर, iOS ऐप।
+
+## Tech
+
+React + Vite + Tailwind · Supabase (Postgres, Auth, Storage, RLS) · Capacitor (Android) · GitHub Actions + GitHub Pages
+
+## Setup
+
+1. **Database** — apply `supabase/migrations/*.sql` to the Supabase project, in order.
+2. **Auth** — Supabase → Authentication → Sign In / Providers → Email: turn **Confirm email** off (or configure custom SMTP first; the built-in mailer only sends to team members).
+3. **App config** — `.env.production` holds the public Supabase URL and anon (publishable) key.
+4. **Super admin** — sign up in the app, open `/#/claim`, enter the one-time code stored as a hash in `super_admin_claims`.
+5. **GitHub** — Settings → Pages → Source: *GitHub Actions*. Secrets for Android release signing:
+   `NEXORA_KEYSTORE_BASE64`, `NEXORA_KEYSTORE_PASSWORD`, `NEXORA_KEY_ALIAS`, `NEXORA_KEY_PASSWORD`.
+   Without them the workflow builds a test APK only.
+6. Every push to `main` deploys the website and publishes a Release with the APK and AAB.
+
+## Develop
+
+```bash
+npm install
+npm run dev          # web app
+npm run test:db      # 63 database permission tests (local Postgres via PGlite)
+npm run android:sync # build web + copy into android/
+```
+
+## Security model
+
+All data access goes through Postgres Row Level Security and `security definer` RPCs. Members cannot change their own designation or Member ID; only the owner can appoint admins; admins act only within the permissions they were given; organizations never see each other's data; verification pages expose only the holder's name, photo, designation and area.

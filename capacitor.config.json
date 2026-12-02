@@ -1,0 +1,11 @@
+{
+  "appId": "org.samratyodhafoundation.nexora",
+  "appName": "NEXORA",
+  "webDir": "dist",
+  "android": {
+    "backgroundColor": "#f3f5fb"
+  },
+  "plugins": {
+    "SystemBars": { "insetsHandling": "native" }
+  }
+}
