@@ -49,7 +49,8 @@ export const todayISO = () => new Date().toISOString().slice(0, 10);
 export const addYearsISO = (n) => { const d = new Date(); d.setFullYear(d.getFullYear() + n); return d.toISOString().slice(0, 10); };
 
 // Shrink a photo before upload so cards load fast on mobile data.
-export async function shrinkImage(file, max = 800, quality = 0.85) {
+// Large camera photos are reduced in halves with high-quality smoothing, so faces stay sharp.
+export async function shrinkImage(file, max = 1280, quality = 0.92) {
   if (!file.type.startsWith('image/')) return file;
   const img = await new Promise((res, rej) => {
     const i = new Image();
@@ -57,9 +58,19 @@ export async function shrinkImage(file, max = 800, quality = 0.85) {
     i.src = URL.createObjectURL(file);
   });
   const scale = Math.min(1, max / Math.max(img.width, img.height));
-  const c = document.createElement('canvas');
-  c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
-  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  const tw = Math.round(img.width * scale), th = Math.round(img.height * scale);
+  const draw = (src, w, h) => {
+    const cv = document.createElement('canvas');
+    cv.width = w; cv.height = h;
+    const ctx = cv.getContext('2d');
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(src, 0, 0, w, h);
+    return cv;
+  };
+  let src = img, w = img.width, h = img.height;
+  while (w / 2 >= tw * 1.05) { w = Math.round(w / 2); h = Math.round(h / 2); src = draw(src, w, h); }
+  const c = draw(src, tw, th);
   const keepPng = file.type === 'image/png';
   const blob = await new Promise((r) => c.toBlob(r, keepPng ? 'image/png' : 'image/jpeg', quality));
   return new File([blob], file.name.replace(/\.\w+$/, keepPng ? '.png' : '.jpg'), { type: blob.type });

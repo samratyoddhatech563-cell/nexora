@@ -6,3 +6,4 @@ dist/
 *.keystore
 signing/
 .DS_Store
+test/
