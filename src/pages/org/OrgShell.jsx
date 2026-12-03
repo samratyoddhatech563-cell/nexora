@@ -1,5 +1,5 @@
-import { createContext, useContext } from 'react';
-import { NavLink, Route, Routes, Link, useParams } from 'react-router-dom';
+import { createContext, useContext, useEffect, useState } from 'react';
+import { NavLink, Route, Routes, Link, useLocation, useParams } from 'react-router-dom';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../lib/auth';
 import { useLang } from '../../lib/i18n';
@@ -14,6 +14,9 @@ import Letters from './Letters';
 import Settings from './Settings';
 import Activity from './Activity';
 import MemberHome from './MemberHome';
+import Chats from './Chats';
+import ChatRoom from './ChatRoom';
+import { useOrgPresence } from '../../lib/chat';
 
 const OrgCtx = createContext(null);
 export const useOrg = () => useContext(OrgCtx);
@@ -23,6 +26,15 @@ export default function OrgShell() {
   const { user } = useAuth();
   const { T } = useLang();
   const toast = useToast();
+  const loc = useLocation();
+  const online = useOrgPresence(orgId, user.id);
+  const [unread, setUnread] = useState(0);
+  useEffect(() => {
+    const get = () => supabase.rpc('org_unread_total', { p_org: orgId }).then(({ data }) => setUnread(data || 0));
+    get();
+    const t = setInterval(get, 30_000);
+    return () => clearInterval(t);
+  }, [orgId, loc.pathname]);
 
   const st = useAsync(async () => {
     const [{ data: org }, { data: me }] = await Promise.all([
@@ -46,11 +58,13 @@ export default function OrgShell() {
 
   const isAdmin = me.role === 'owner' || me.role === 'admin';
   const can = (p) => me.role === 'owner' || (me.role === 'admin' && me.permissions.includes(p));
-  const ctx = { org, me, isAdmin, isOwner: me.role === 'owner', can, reload: st.reload };
+  const ctx = { org, me, isAdmin, isOwner: me.role === 'owner', can, reload: st.reload, online };
   const base = `/org/${org.id}`;
 
   const tabs = [
     isAdmin && ['', T('डैशबोर्ड', 'Dashboard')],
+    !isAdmin && ['', T('मेरा कार्ड', 'My card')],
+    ['chats', T('चैट', 'Chats'), unread],
     can('members') && ['applications', T('आवेदन', 'Applications')],
     can('members') && ['members', T('सदस्य', 'Members')],
     can('members') && ['invitations', T('आमंत्रण', 'Invitations')],
@@ -58,7 +72,7 @@ export default function OrgShell() {
     can('documents') && ['letters', T('पत्र', 'Letters')],
     can('settings') && ['settings', T('सेटिंग्स', 'Settings')],
     can('reports') && ['activity', T('गतिविधि', 'Activity')],
-    [isAdmin ? 'me' : '', T('मेरा कार्ड', 'My card')],
+    isAdmin && ['me', T('मेरा कार्ड', 'My card')],
   ].filter(Boolean);
 
   const statusNote = {
@@ -91,10 +105,11 @@ export default function OrgShell() {
 
       {tabs.length > 1 && (
         <nav className="scroll-x -mx-4 mb-5 flex gap-1 border-b border-line px-4">
-          {tabs.map(([to, label]) => (
-            <NavLink key={to || 'index'} to={to ? `${base}/${to}` : base} end
-              className={({ isActive }) => cx('shrink-0 border-b-[3px] px-3 py-2.5 font-semibold', isActive ? 'border-brand text-brand' : 'border-transparent text-muted hover:text-ink')}>
+          {tabs.map(([to, label, badge]) => (
+            <NavLink key={to || 'index'} to={to ? `${base}/${to}` : base} end={to !== 'chats'}
+              className={({ isActive }) => cx('flex shrink-0 items-center gap-1.5 border-b-[3px] px-3 py-2.5 font-semibold', isActive ? 'border-brand text-brand' : 'border-transparent text-muted hover:text-ink')}>
               {label}
+              {badge > 0 && <span className="grid min-w-5 place-items-center rounded-full bg-emerald-600 px-1.5 text-xs font-bold text-white">{badge > 99 ? '99+' : badge}</span>}
             </NavLink>
           ))}
         </nav>
@@ -103,6 +118,8 @@ export default function OrgShell() {
       <Routes>
         <Route index element={isAdmin ? <Dashboard /> : <MemberHome />} />
         <Route path="me" element={<MemberHome />} />
+        <Route path="chats" element={<Chats />} />
+        <Route path="chats/:convId" element={<><Chats /><ChatRoom /></>} />
         {can('members') && <Route path="applications" element={<Applications />} />}
         {can('members') && <Route path="members" element={<Members />} />}
         {can('members') && <Route path="invitations" element={<Invitations />} />}

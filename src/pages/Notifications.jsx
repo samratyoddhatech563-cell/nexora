@@ -21,6 +21,7 @@ const TITLES = {
   org_rejected: ['संस्था का आवेदन अस्वीकार हुआ', 'Organization application rejected'],
   org_suspended: ['संस्था निलंबित की गई', 'Organization suspended'],
   org_pending_review: ['संस्था दोबारा समीक्षा में', 'Organization back in review'],
+  message_reported: ['एक चैट संदेश रिपोर्ट हुआ', 'A chat message was reported'],
 };
 
 export default function Notifications() {

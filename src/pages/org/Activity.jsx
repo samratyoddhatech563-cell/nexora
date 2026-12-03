@@ -19,6 +19,8 @@ const LABELS = {
   'id_card.revoked': ['ID कार्ड रद्द', 'ID card revoked'],
   'document.issued': ['पत्र जारी', 'Letter issued'],
   'document.revoked': ['पत्र रद्द', 'Letter revoked'],
+  'group.created': ['ग्रुप बनाया गया', 'Group created'],
+  'chat.message_removed': ['एडमिन ने चैट संदेश हटाया', 'Admin removed a chat message'],
 };
 
 export function actionLabel(l, T) {

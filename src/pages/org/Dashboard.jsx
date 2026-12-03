@@ -2,7 +2,9 @@ import { useNavigate } from 'react-router-dom';
 import { supabase, siteUrl } from '../../lib/supabase';
 import { useLang } from '../../lib/i18n';
 import { copyText, fmtDate } from '../../lib/util';
-import { Button, Card, Stat, useAsync, useToast } from '../../components/ui';
+import { Avatar, Button, Card, Stat, useAsync, useToast } from '../../components/ui';
+import { useDirectory } from '../../lib/chat';
+import { errText } from '../../lib/util';
 import { useOrg } from './OrgShell';
 import { actionLabel } from './Activity';
 
@@ -10,7 +12,8 @@ const count = async (q) => (await q).count ?? 0;
 
 export default function Dashboard() {
   const { org, can } = useOrg();
-  const { T } = useLang();
+  const { lang, T } = useLang();
+  const dir = useDirectory(org.id);
   const toast = useToast();
   const nav = useNavigate();
   const base = `/org/${org.id}`;
@@ -28,6 +31,7 @@ export default function Dashboard() {
       ]);
     }
     if (can('documents')) r.letters = await count(supabase.from('documents').select('id', h).eq('org_id', org.id).eq('status', 'valid'));
+    if (can('chat')) r.reports = (await supabase.from('message_reports').select('*').eq('org_id', org.id).eq('status', 'open').order('created_at', { ascending: false }).limit(20)).data || [];
     if (can('reports')) r.logs = (await supabase.from('audit_logs').select('*').eq('org_id', org.id).order('created_at', { ascending: false }).limit(8)).data;
     return r;
   }, [org.id]);
@@ -79,11 +83,33 @@ export default function Dashboard() {
         </Card>
       )}
 
+      {can('chat') && d.reports?.length > 0 && (
+        <Card className="grid gap-3 border-red-200">
+          <p className="font-bold text-red-700">{T(`चैट रिपोर्ट (${d.reports.length})`, `Chat reports (${d.reports.length})`)}</p>
+          {d.reports.map((r) => (
+            <div key={r.id} className="grid gap-1 rounded-xl bg-canvas p-3 text-sm">
+              <div className="flex items-center gap-2">
+                <Avatar src={dir.map[r.reported_user]?.photo_url} name={dir.map[r.reported_user]?.full_name} size={28} />
+                <b>{dir.map[r.reported_user]?.full_name || T('पूर्व सदस्य', 'Former member')}</b>
+                <span className="text-muted">· {T('रिपोर्ट', 'reported by')} {dir.map[r.reporter_id]?.full_name || '—'}</span>
+              </div>
+              <p className="whitespace-pre-line rounded-lg bg-white p-2">“{r.snapshot}”</p>
+              <p className="text-muted">{T('कारण', 'Reason')}: {r.reason || '—'}</p>
+              <div className="flex flex-wrap gap-2">
+                <Button size="sm" variant="outline" onClick={async () => { const { error } = await supabase.rpc('resolve_report', { p_id: r.id }); if (error) toast(errText(error, lang), 'err'); else s.reload(); }}>{T('हल हुआ', 'Mark resolved')}</Button>
+                {can('members') && <Button size="sm" variant="ghost" onClick={() => nav(`${base}/members`)}>{T('सदस्य पर कार्रवाई', 'Act on member')}</Button>}
+              </div>
+            </div>
+          ))}
+          <p className="text-xs text-muted">{T('यहाँ केवल रिपोर्ट किया गया संदेश दिखता है; बाकी निजी चैट एडमिन नहीं देख सकते।', 'Only the reported message is shown here; admins cannot see the rest of private chats.')}</p>
+        </Card>
+      )}
+
       <Card className="bg-brand-soft/60">
         <p className="font-bold">{T('अगले चरण में जुड़ेंगे', 'Coming in the next phases')}</p>
         <p className="mt-1 text-sm text-muted">
-          {T('आधिकारिक ग्रुप और निजी ग्रुप · WhatsApp जैसी चैट · ऑडियो/वीडियो कॉल · मीटिंग और इवेंट · कार्य प्रबंधन · स्वयंसेवक मॉड्यूल · नोटिस और पोल · संस्था की वेबसाइट · Android/iOS ऐप',
-            'Official and private groups · WhatsApp-like chat · Audio/video calls · Meetings and events · Tasks · Volunteers · Notices and polls · Organization website · Android/iOS apps')}
+          {T('ऑडियो/वीडियो कॉल · मीटिंग और इवेंट · कार्य प्रबंधन · स्वयंसेवक मॉड्यूल · नोटिस बोर्ड · संस्था की वेबसाइट · फ़ोन पर नए संदेश की सूचना (push) · iOS ऐप',
+            'Audio/video calls · Meetings and events · Tasks · Volunteers · Notice board · Organization website · Push notifications · iOS app')}
         </p>
       </Card>
     </div>
