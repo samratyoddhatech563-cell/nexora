@@ -8,11 +8,7 @@ import { Avatar, cx } from './ui';
 export function Logo({ light }) {
   return (
     <span className="flex items-center gap-2">
-      <svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true">
-        <rect width="64" height="64" rx="14" fill={light ? '#fff' : '#1f3a93'} />
-        <path d="M18 46V18h6l16 18V18h6v28h-6L24 28v18z" fill={light ? '#1f3a93' : '#fff'} />
-        <circle cx="49" cy="15" r="5" fill="#f5a524" />
-      </svg>
+      <img src="./icon-192.png" alt="" width="34" height="34" className="rounded-[9px]" />
       <span className={cx('text-xl font-extrabold tracking-wide', light ? 'text-white' : 'text-brand')}>NEXORA</span>
     </span>
   );

@@ -2,14 +2,14 @@
 
 @theme {
   --font-sans: "Mukta", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --color-brand: #1f3a93;
-  --color-brand-dark: #162a6d;
-  --color-brand-soft: #e7ecfa;
-  --color-saffron: #f5a524;
+  --color-brand: #6d28d9;
+  --color-brand-dark: #5b21b6;
+  --color-brand-soft: #f1e8ff;
+  --color-saffron: #d8b4fe;
   --color-ink: #111827;
   --color-muted: #5b6474;
   --color-line: #e3e7ef;
-  --color-canvas: #f3f5fb;
+  --color-canvas: #f6f3fb;
 }
 
 html, body, #root { min-height: 100%; }

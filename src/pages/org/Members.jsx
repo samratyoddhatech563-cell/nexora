@@ -154,7 +154,7 @@ function MemberModal({ m, me, isOwner, can, lang, T, toast, onClose, onSaved, go
               <div className="grid gap-1">
                 {PERMISSIONS.map(([k, hi, en]) => (
                   <label key={k} className="flex items-center gap-3 rounded-lg px-1 py-1.5">
-                    <input type="checkbox" className="size-5 accent-[#1f3a93]" checked={perms.includes(k)} onChange={() => toggle(k)} />
+                    <input type="checkbox" className="size-5 accent-[#6d28d9]" checked={perms.includes(k)} onChange={() => toggle(k)} />
                     <span className="text-sm">{T(hi, en)}</span>
                   </label>
                 ))}

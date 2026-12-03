@@ -6,7 +6,7 @@ export const cx = (...a) => a.filter(Boolean).join(' ');
 export function Button({ variant = 'primary', size = 'md', busy, className, children, ...p }) {
   const v = {
     primary: 'bg-brand text-white hover:bg-brand-dark',
-    soft: 'bg-brand-soft text-brand hover:bg-[#d9e1f7]',
+    soft: 'bg-brand-soft text-brand hover:bg-[#e6d8fd]',
     ghost: 'bg-transparent text-ink hover:bg-black/5',
     outline: 'bg-white border border-line text-ink hover:bg-black/[.03]',
     danger: 'bg-red-600 text-white hover:bg-red-700',
@@ -65,7 +65,7 @@ const tone = {
   amber: 'bg-amber-50 text-amber-800 ring-amber-200',
   red: 'bg-red-50 text-red-700 ring-red-200',
   slate: 'bg-slate-100 text-slate-700 ring-slate-200',
-  brand: 'bg-brand-soft text-brand ring-[#c9d3f2]',
+  brand: 'bg-brand-soft text-brand ring-[#dcc8fb]',
 };
 export const Badge = ({ color = 'slate', children }) => (
   <span className={cx('inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 whitespace-nowrap', tone[color])}>{children}</span>

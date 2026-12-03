@@ -49,7 +49,8 @@ export default function Auth({ mode }) {
 
   return (
     <div className="grid gap-6 md:grid-cols-[1.1fr_1fr] md:items-center md:pt-6">
-      <section className="rounded-3xl bg-brand p-6 text-white sm:p-8">
+      <section className="rounded-3xl bg-[radial-gradient(120%_90%_at_50%_0%,#2a0a52_0%,#0d011b_60%)] p-6 text-white sm:p-8">
+        <img src="./logo.png" alt="NEXORA — Organization App" width="220" height="220" className="mx-auto mb-4 w-44 sm:w-52" />
         <p className="text-sm font-semibold text-saffron">One Platform. Every Organization.</p>
         <h1 className="mt-2 text-3xl font-extrabold leading-tight sm:text-4xl">
           {T('आपकी संस्था, पूरी तरह डिजिटल', 'Your organization, fully digital')}
