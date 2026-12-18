@@ -7,6 +7,7 @@ import { useDirectory } from '../../lib/chat';
 import { errText } from '../../lib/util';
 import { useOrg } from './OrgShell';
 import { actionLabel } from './Activity';
+import Tiles from './Tiles';
 
 const count = async (q) => (await q).count ?? 0;
 
@@ -45,6 +46,7 @@ export default function Dashboard() {
 
   return (
     <div className="grid gap-5">
+      <Tiles />
       {can('members') && (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           <Stat label={T('सक्रिय सदस्य', 'Active members')} value={d.active} onClick={() => nav(`${base}/members`)} />
@@ -106,10 +108,9 @@ export default function Dashboard() {
       )}
 
       <Card className="bg-brand-soft/60">
-        <p className="font-bold">{T('अगले चरण में जुड़ेंगे', 'Coming in the next phases')}</p>
+        <p className="font-bold">{T('आगे जुड़ेंगे', 'Coming next')}</p>
         <p className="mt-1 text-sm text-muted">
-          {T('ऑडियो/वीडियो कॉल · मीटिंग और इवेंट · कार्य प्रबंधन · स्वयंसेवक मॉड्यूल · नोटिस बोर्ड · संस्था की वेबसाइट · फ़ोन पर नए संदेश की सूचना (push) · iOS ऐप',
-            'Audio/video calls · Meetings and events · Tasks · Volunteers · Notice board · Organization website · Push notifications · iOS app')}
+          {T('ऑडियो/वीडियो कॉल · फ़ोन पर तुरंत सूचना (push) · OTP लॉगिन · iOS ऐप · और भाषाएँ', 'Audio/video calls · Push notifications · OTP login · iOS app · More languages')}
         </p>
       </Card>
     </div>

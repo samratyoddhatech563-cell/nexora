@@ -31,6 +31,7 @@ export default function Super() {
   return (
     <div className="grid gap-5">
       <PageTitle title={T('सुपर एडमिन पैनल', 'Super admin panel')} sub={T('पूरे NEXORA प्लेटफॉर्म का नियंत्रण', 'Control of the whole NEXORA platform')} />
+      <PlatformSettings />
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <Stat label={T('कुल यूज़र', 'Total users')} value={s?.users} />
         <Stat label={T('कुल संस्थाएँ', 'Organizations')} value={s?.organizations} />
@@ -152,5 +153,46 @@ function Review({ org, onClose, onDone, lang, T, toast }) {
         </div>
       </div>
     </Modal>
+  );
+}
+
+// Contact and grievance details shown on the privacy, terms and delete-account pages.
+function PlatformSettings() {
+  const { lang, T } = useLang();
+  const toast = useToast();
+  const st = useAsync(async () => (await supabase.rpc('platform_info')).data || {}, []);
+  const [f, setF] = useState(null);
+  const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const v = f || st.data || {};
+  const set = (k) => (e) => setF({ ...v, [k]: e.target.value });
+  const save = async () => {
+    setBusy(true);
+    const { error } = await supabase.rpc('update_platform_settings', { p: v });
+    setBusy(false);
+    if (error) return toast(errText(error, lang), 'err');
+    toast(T('सेव हुआ', 'Saved')); setOpen(false); st.reload();
+  };
+  const missing = st.data && !st.data.grievance_email && !st.data.contact_email;
+  return (
+    <Card className="grid gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div><p className="font-bold">{T('गोपनीयता नीति का संपर्क / शिकायत अधिकारी', 'Privacy contact / grievance officer')}</p>
+          <p className="text-sm text-muted">{T('यह जानकारी गोपनीयता नीति, शर्तें और खाता-हटाएँ पेज पर दिखती है (Play Store के लिए ज़रूरी)।', 'Shown on the privacy, terms and delete-account pages (needed for Play Store).')}</p></div>
+        <Button size="sm" variant={missing ? 'primary' : 'outline'} onClick={() => setOpen(true)}>{T('बदलें', 'Edit')}</Button>
+      </div>
+      {missing && <Notice color="amber" title={T('शिकायत के लिए ईमेल अभी नहीं भरा गया है।', 'No grievance email has been added yet.')} />}
+      <Modal open={open} onClose={() => setOpen(false)} title={T('प्लेटफॉर्म संपर्क', 'Platform contact')}>
+        <div className="grid gap-3">
+          {[['operator_name', T('संचालक संस्था का नाम', 'Operator name')], ['grievance_officer', T('शिकायत अधिकारी का नाम', 'Grievance officer name')],
+            ['grievance_email', T('शिकायत ईमेल', 'Grievance email')], ['grievance_phone', T('शिकायत फोन', 'Grievance phone')],
+            ['contact_email', T('सामान्य संपर्क ईमेल', 'General contact email')], ['contact_phone', T('सामान्य संपर्क फोन', 'General contact phone')]].map(([k, l]) => (
+            <Field key={k} label={l}><input className="h-11 w-full rounded-xl border border-line bg-white px-3" value={v[k] || ''} onChange={set(k)} /></Field>
+          ))}
+          <Field label={T('पता', 'Address')}><Textarea rows={2} value={v.address || ''} onChange={set('address')} /></Field>
+          <Button busy={busy} onClick={save}>{T('सेव करें', 'Save')}</Button>
+        </div>
+      </Modal>
+    </Card>
   );
 }

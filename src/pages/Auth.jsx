@@ -93,6 +93,7 @@ export default function Auth({ mode }) {
           {err && <Notice color="red">{err}</Notice>}
           {info && <Notice color="green">{info}</Notice>}
           <Button type="submit" size="lg" busy={busy}>{reg ? T('खाता बनाएँ', 'Create account') : T('लॉगिन', 'Log in')}</Button>
+          {reg && <p className="text-center text-xs text-muted">{T('खाता बनाकर आप ', 'By creating an account you agree to the ')}<Link to="/terms" className="underline">{T('उपयोग की शर्तें', 'Terms of use')}</Link>{T(' और ', ' and ')}<Link to="/privacy" className="underline">{T('गोपनीयता नीति', 'Privacy policy')}</Link>{T(' से सहमत होते हैं।', '.')}</p>}
         </form>
         <p className="mt-5 text-center text-muted">
           {reg ? T('पहले से खाता है?', 'Already have an account?') : T('नया खाता चाहिए?', 'New here?')}{' '}

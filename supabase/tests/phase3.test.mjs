@@ -222,6 +222,9 @@ const vs = await one('E', `select * from volunteer_summary($1)`, [org.id]);
 ok(Number(vs.hours) === 5.5 && Number(vs.days) === 2 && Number(vs.pending_logs) === 0, 'hours and days totalled');
 ok((await as('C', `select * from volunteer_summary($1)`, [org.id])).length === 0 && (await as('C', `select * from volunteers`)).length === 0, 'others cannot see volunteer details');
 ok((await as('B', `select * from volunteer_logs`)).length === 2, 'volunteer sees own logs');
+await err(as('B', `select set_volunteer_policy($1,'x')`, [org.id]), /FORBIDDEN/, 'member cannot set volunteer policy');
+await as('E', `select set_volunteer_policy($1,'सेवा निःशुल्क है')`, [org.id]);
+ok((await one('root', `select volunteer_policy from organizations where id=$1`, [org.id])).volunteer_policy === 'सेवा निःशुल्क है', 'volunteer manager sets policy');
 
 console.log('— Public website');
 await err(as('B', `select save_site($1,'{"slug":"phase3"}')`, [org.id]), /FORBIDDEN/, 'member cannot edit website');

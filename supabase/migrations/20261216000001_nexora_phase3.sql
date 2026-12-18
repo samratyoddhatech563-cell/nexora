@@ -1496,6 +1496,14 @@ begin
   return res;
 end $$;
 
+-- Volunteer managers may write the organization's volunteer policy.
+create or replace function public.set_volunteer_policy(p_org uuid, p_text text) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if not public.has_org_perm(p_org, 'volunteers') then raise exception 'FORBIDDEN'; end if;
+  update public.organizations set volunteer_policy = nullif(trim(p_text), '') where id = p_org;
+end $$;
+
 -- ---------------------------------------------------------------------
 -- 12. File storage: org-media (private) and website images
 -- ---------------------------------------------------------------------
@@ -1654,7 +1662,7 @@ revoke execute on function
   public.register_volunteer(uuid, jsonb), public.review_volunteer(uuid, text, text), public.log_volunteer_hours(uuid, jsonb),
   public.review_volunteer_log(uuid, text, text), public.volunteer_summary(uuid), public.check_slug(uuid, text),
   public.save_site(uuid, jsonb), public.set_member_website(uuid, boolean, int), public.public_site(text),
-  public.org_home_counts(uuid)
+  public.org_home_counts(uuid), public.set_volunteer_policy(uuid, text)
   from public, anon, authenticated;
 
 -- Helpers used inside RLS policies must be callable by signed-in users.
@@ -1680,7 +1688,8 @@ grant execute on function
   public.start_task(uuid), public.submit_task(uuid, text, jsonb), public.review_task_submission(uuid, text, text),
   public.register_volunteer(uuid, jsonb), public.review_volunteer(uuid, text, text), public.log_volunteer_hours(uuid, jsonb),
   public.review_volunteer_log(uuid, text, text), public.volunteer_summary(uuid), public.check_slug(uuid, text),
-  public.save_site(uuid, jsonb), public.set_member_website(uuid, boolean, int), public.org_home_counts(uuid)
+  public.save_site(uuid, jsonb), public.set_member_website(uuid, boolean, int), public.org_home_counts(uuid),
+  public.set_volunteer_policy(uuid, text)
   to authenticated;
 
 grant execute on function public.invitation_info(text), public.platform_info(), public.public_site(text) to anon, authenticated;

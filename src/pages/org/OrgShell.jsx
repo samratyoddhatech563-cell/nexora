@@ -17,6 +17,13 @@ import MemberHome from './MemberHome';
 import Chats from './Chats';
 import ChatRoom from './ChatRoom';
 import { useOrgPresence } from '../../lib/chat';
+import Notices from './Notices';
+import Events, { EventDetail } from './Events';
+import Tasks, { TaskDetail } from './Tasks';
+import Team from './Team';
+import Volunteers from './Volunteers';
+import Website from './Website';
+import { useHomeCounts } from '../../components/orgkit';
 
 const OrgCtx = createContext(null);
 export const useOrg = () => useContext(OrgCtx);
@@ -35,6 +42,8 @@ export default function OrgShell() {
     const t = setInterval(get, 30_000);
     return () => clearInterval(t);
   }, [orgId, loc.pathname]);
+
+  const counts = useHomeCounts(orgId, loc.pathname);
 
   const st = useAsync(async () => {
     const [{ data: org }, { data: me }] = await Promise.all([
@@ -58,13 +67,20 @@ export default function OrgShell() {
 
   const isAdmin = me.role === 'owner' || me.role === 'admin';
   const can = (p) => me.role === 'owner' || (me.role === 'admin' && me.permissions.includes(p));
-  const ctx = { org, me, isAdmin, isOwner: me.role === 'owner', can, reload: st.reload, online };
+  const ctx = { org, me, isAdmin, isOwner: me.role === 'owner', can, reload: st.reload, online, counts };
   const base = `/org/${org.id}`;
 
+  const ctx2 = counts;
   const tabs = [
     isAdmin && ['', T('डैशबोर्ड', 'Dashboard')],
-    !isAdmin && ['', T('मेरा कार्ड', 'My card')],
+    !isAdmin && ['', T('होम', 'Home')],
     ['chats', T('चैट', 'Chats'), unread],
+    ['notices', T('सूचना', 'Notices'), (ctx2.notices_unread || 0) + (ctx2.surveys_open || 0) + (ctx2.feedback_open || 0)],
+    ['events', T('बैठक-कार्यक्रम', 'Events'), ctx2.events_upcoming],
+    ['tasks', T('कार्य', 'Tasks'), (ctx2.tasks_mine || 0) + (ctx2.tasks_to_review || 0)],
+    ['team', T('टीम', 'Team')],
+    ['volunteers', T('स्वयंसेवक', 'Volunteers'), ctx2.volunteers_pending],
+    can('website') && ['website', T('वेबसाइट', 'Website')],
     can('members') && ['applications', T('आवेदन', 'Applications')],
     can('members') && ['members', T('सदस्य', 'Members')],
     can('members') && ['invitations', T('आमंत्रण', 'Invitations')],
@@ -106,7 +122,7 @@ export default function OrgShell() {
       {tabs.length > 1 && (
         <nav className="scroll-x -mx-4 mb-5 flex gap-1 border-b border-line px-4">
           {tabs.map(([to, label, badge]) => (
-            <NavLink key={to || 'index'} to={to ? `${base}/${to}` : base} end={to !== 'chats'}
+            <NavLink key={to || 'index'} to={to ? `${base}/${to}` : base} end={!['chats', 'events', 'tasks'].includes(to)}
               className={({ isActive }) => cx('flex shrink-0 items-center gap-1.5 border-b-[3px] px-3 py-2.5 font-semibold', isActive ? 'border-brand text-brand' : 'border-transparent text-muted hover:text-ink')}>
               {label}
               {badge > 0 && <span className="grid min-w-5 place-items-center rounded-full bg-emerald-600 px-1.5 text-xs font-bold text-white">{badge > 99 ? '99+' : badge}</span>}
@@ -120,6 +136,14 @@ export default function OrgShell() {
         <Route path="me" element={<MemberHome />} />
         <Route path="chats" element={<Chats />} />
         <Route path="chats/:convId" element={<><Chats /><ChatRoom /></>} />
+        <Route path="notices" element={<Notices />} />
+        <Route path="events" element={<Events />} />
+        <Route path="events/:eventId" element={<EventDetail />} />
+        <Route path="tasks" element={<Tasks />} />
+        <Route path="tasks/:taskId" element={<TaskDetail />} />
+        <Route path="team" element={<Team />} />
+        <Route path="volunteers" element={<Volunteers />} />
+        {can('website') && <Route path="website" element={<Website />} />}
         {can('members') && <Route path="applications" element={<Applications />} />}
         {can('members') && <Route path="members" element={<Members />} />}
         {can('members') && <Route path="invitations" element={<Invitations />} />}

@@ -14,6 +14,8 @@ import Verify from './pages/Verify';
 import Super from './pages/Super';
 import Claim from './pages/Claim';
 import OrgShell from './pages/org/OrgShell';
+import Site from './pages/Site';
+import { Privacy, Terms, DeleteAccount } from './pages/Legal';
 
 function NeedLogin({ children }) {
   const { user, loading } = useAuth();
@@ -42,6 +44,10 @@ export default function App() {
     <AuthProvider>
       <Routes>
         <Route path="/verify/:code?" element={<Verify />} />
+        <Route path="/s/:slug" element={<Site />} />
+        <Route path="/privacy" element={<Privacy />} />
+        <Route path="/terms" element={<Terms />} />
+        <Route path="/delete-account" element={<DeleteAccount />} />
         <Route element={<Layout />}>
           <Route path="/login" element={<Auth mode="login" />} />
           <Route path="/register" element={<Auth mode="register" />} />

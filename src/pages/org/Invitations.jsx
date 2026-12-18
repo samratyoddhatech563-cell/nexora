@@ -7,6 +7,9 @@ import { savePNG } from '../../lib/pdf';
 import { Badge, Button, Card, Empty, Field, Input, Loading, Modal, Select, useAsync, useToast } from '../../components/ui';
 import { Qr } from '../../components/docs';
 import { useOrg } from './OrgShell';
+import BulkInvites, { inviteMessage, waLink } from './BulkInvites';
+import { openExternal } from '../../lib/native';
+import { downloadBlob, toCSV } from '../../lib/util';
 
 export default function Invitations() {
   const { org } = useOrg();
@@ -16,6 +19,8 @@ export default function Invitations() {
   const [f, setF] = useState({ label: '', days: '30', max_uses: '' });
   const [busy, setBusy] = useState(false);
   const [qr, setQr] = useState(null);
+  const [bulk, setBulk] = useState(false);
+  const [batchOpen, setBatchOpen] = useState(null);
   const qrRef = useRef();
 
   const list = useAsync(async () => {
@@ -62,8 +67,35 @@ export default function Invitations() {
     : i.max_uses && i.use_count >= i.max_uses ? ['amber', T('सीमा पूरी', 'Limit reached')]
     : ['green', T('चालू', 'Active')];
 
+  const normal = (list.data || []).filter((i) => !i.auto_approve);
+  const batches = Object.values((list.data || []).filter((i) => i.auto_approve).reduce((m, i) => {
+    const k = i.batch || '—'; (m[k] = m[k] || { name: k, rows: [] }).rows.push(i); return m;
+  }, {}));
+  const rowOf = (i) => ({ code: i.code, name: i.preset?.name || i.label, mobile: i.preset?.mobile, designation: i.preset?.designation });
+
   return (
     <div className="grid gap-4">
+      <Card className="flex flex-wrap items-center justify-between gap-3 bg-brand-soft/60">
+        <div><p className="font-bold">📊 {T('Excel सूची से सदस्य जोड़ें', 'Add members from an Excel list')}</p>
+          <p className="text-sm text-muted">{T('सैकड़ों लोगों को एक साथ — हर व्यक्ति को उसका पद पहले से तय, निजी लिंक WhatsApp पर।', 'Hundreds at once — each person gets a personal link with their post already set.')}</p></div>
+        <Button onClick={() => setBulk(true)}>{T('सूची अपलोड करें', 'Upload list')}</Button>
+      </Card>
+      {batches.length > 0 && (
+        <div className="grid gap-2">
+          <p className="font-bold">{T('Excel सूचियाँ', 'Excel lists')}</p>
+          {batches.map((b) => {
+            const joined = b.rows.filter((i) => i.use_count > 0).length;
+            return (
+              <Card key={b.name} className="flex flex-wrap items-center gap-3 p-3">
+                <div className="min-w-0 flex-1"><p className="truncate font-semibold">{b.name}</p><p className="text-sm text-muted">{T('जुड़े', 'Joined')} <b className="text-emerald-700">{joined}</b> / {b.rows.length}</p></div>
+                <Button size="sm" variant="outline" onClick={() => setBatchOpen(b)}>{T('सूची देखें', 'View list')}</Button>
+                <Button size="sm" variant="ghost" onClick={() => downloadBlob(new Blob([toCSV([[T('नाम', 'Name'), T('मोबाइल', 'Mobile'), T('पद', 'Post'), T('जुड़े?', 'Joined?'), T('लिंक', 'Link')],
+                  ...b.rows.map((i) => [rowOf(i).name, rowOf(i).mobile, rowOf(i).designation, i.use_count ? 'हाँ' : 'नहीं', inviteUrl(i.code)])])], { type: 'text/csv' }), `invites-${b.name.replace(/\W+/g, '-')}.csv`)}>⬇</Button>
+              </Card>
+            );
+          })}
+        </div>
+      )}
       <Card>
         <form onSubmit={create} className="grid gap-3 sm:grid-cols-[1.4fr_1fr_1fr_auto] sm:items-end">
           <Field label={T('नाम (आपकी पहचान के लिए)', 'Label (for you)')}><Input value={f.label} onChange={(e) => setF({ ...f, label: e.target.value })} placeholder={T('जैसे: लखनऊ टीम', 'e.g. Lucknow team')} /></Field>
@@ -77,9 +109,9 @@ export default function Invitations() {
         <p className="mt-3 text-sm text-muted">{T('लिंक से सीधे सदस्यता नहीं मिलती। हर व्यक्ति आवेदन भेजेगा और आप मंज़ूरी देंगे।', 'A link never grants membership directly. Each person sends a request that you approve.')}</p>
       </Card>
 
-      {list.loading ? <Loading /> : !list.data?.length ? <Empty title={T('अभी कोई आमंत्रण लिंक नहीं', 'No invite links yet')} /> : (
+      {list.loading ? <Loading /> : !normal.length ? <Empty title={T('अभी कोई आमंत्रण लिंक नहीं', 'No invite links yet')} /> : (
         <div className="grid gap-3 md:grid-cols-2">
-          {list.data.map((i) => {
+          {normal.map((i) => {
             const [c, l] = state(i);
             return (
               <Card key={i.id} className="grid gap-3">
@@ -109,6 +141,19 @@ export default function Invitations() {
         </div>
       )}
 
+      {bulk && <BulkInvites onClose={() => setBulk(false)} onDone={() => list.reload()} />}
+      {batchOpen && (
+        <Modal open onClose={() => setBatchOpen(null)} title={batchOpen.name} wide>
+          <div className="grid max-h-[65vh] gap-1 overflow-y-auto">
+            {batchOpen.rows.map((i) => { const r = rowOf(i); return (
+              <div key={i.id} className="flex items-center gap-2 rounded-xl border border-line p-2">
+                <span className="min-w-0 flex-1"><span className="block truncate font-semibold">{r.name}</span><span className="block truncate text-xs text-muted">{[r.designation, r.mobile].filter(Boolean).join(' · ')}</span></span>
+                {i.use_count > 0 ? <Badge color="green">{T('जुड़ गए', 'Joined')}</Badge> : <Button size="sm" variant="success" onClick={() => openExternal(waLink(r.mobile, inviteMessage(org, r, T)))}>WhatsApp</Button>}
+              </div>
+            ); })}
+          </div>
+        </Modal>
+      )}
       <Modal open={!!qr} onClose={() => setQr(null)} title={T('आमंत्रण QR', 'Invitation QR')}>
         {qr && (
           <div className="grid gap-4">

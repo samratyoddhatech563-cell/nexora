@@ -8,9 +8,10 @@ import { IdCard, Scaled, CARD_W, CARD_H } from '../../components/docs';
 import { useOrg } from './OrgShell';
 import { CardViewer } from './Cards';
 import { LetterViewer } from './Letters';
+import Tiles from './Tiles';
 
 export default function MemberHome() {
-  const { org, me } = useOrg();
+  const { org, me, isAdmin } = useOrg();
   const { T } = useLang();
   const [card, setCard] = useState(null);
   const [doc, setDoc] = useState(null);
@@ -24,6 +25,7 @@ export default function MemberHome() {
 
   return (
     <div className="grid gap-6">
+      {!isAdmin && <Tiles />}
       <Card className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className="text-sm text-muted">{T('मेरी सदस्यता', 'My membership')}</p>

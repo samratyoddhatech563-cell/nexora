@@ -4,6 +4,7 @@ import { supabase } from '../../lib/supabase';
 import { useLang } from '../../lib/i18n';
 import { errText, fmtDate, downloadBlob, toCSV, MEMBER_STATUS, ROLE, PERMISSIONS, STATES } from '../../lib/util';
 import { Avatar, Button, Card, Empty, Field, Input, Loading, Modal, Notice, Select, StatusBadge, cx, useAsync, useToast } from '../../components/ui';
+import { LEVELS } from '../../components/orgkit';
 import { useOrg } from './OrgShell';
 
 export default function Members() {
@@ -85,7 +86,7 @@ export default function Members() {
 
 function MemberModal({ m, me, isOwner, can, lang, T, toast, onClose, onSaved, go }) {
   const p = m.profiles || {};
-  const [f, setF] = useState({ designation: m.designation || '', department: m.department || '', state: m.state || '', district: m.district || '' });
+  const [f, setF] = useState({ designation: m.designation || '', department: m.department || '', level: m.level || '', state: m.state || '', district: m.district || '', block: m.block || '' });
   const [role, setRole] = useState(m.role === 'admin' ? 'admin' : 'member');
   const [perms, setPerms] = useState(m.permissions || []);
   const [busy, setBusy] = useState('');
@@ -137,6 +138,8 @@ function MemberModal({ m, me, isOwner, can, lang, T, toast, onClose, onSaved, go
             <Field label={T('विभाग / विंग', 'Department / wing')}><Input disabled={!canEditDetails} value={f.department} onChange={(e) => setF({ ...f, department: e.target.value })} /></Field>
             <Field label={T('राज्य', 'State')}><Select disabled={!canEditDetails} value={f.state} onChange={(e) => setF({ ...f, state: e.target.value })} placeholder="—" options={STATES} /></Field>
             <Field label={T('ज़िला', 'District')}><Input disabled={!canEditDetails} value={f.district} onChange={(e) => setF({ ...f, district: e.target.value })} /></Field>
+            <Field label={T('स्तर (टीम ढाँचा)', 'Level (team structure)')}><Select disabled={!canEditDetails} value={f.level} onChange={(e) => setF({ ...f, level: e.target.value })} placeholder={T('तय नहीं', 'Not set')} options={LEVELS.map(([v, h, e]) => [v, T(h, e)])} /></Field>
+            <Field label={T('ब्लॉक / तहसील', 'Block / tehsil')}><Input disabled={!canEditDetails} value={f.block} onChange={(e) => setF({ ...f, block: e.target.value })} /></Field>
           </div>
           {canEditDetails && <Button busy={busy === 'details'} onClick={saveDetails}>{T('जानकारी सेव करें', 'Save details')}</Button>}
           <p className="text-xs text-muted">{T('पद बदलने के बाद नया ID कार्ड जारी करें ताकि कार्ड पर नया पद दिखे।', 'After changing the designation, issue a new ID card so it shows the new designation.')}</p>
@@ -161,6 +164,10 @@ function MemberModal({ m, me, isOwner, can, lang, T, toast, onClose, onSaved, go
               </div>
             )}
             <Button busy={busy === 'role'} onClick={saveRole}>{T('अधिकार सेव करें', 'Save rights')}</Button>
+            <Button variant="ghost" className="text-red-700" busy={busy === 'owner'} onClick={async () => {
+              if (!window.confirm(T(`क्या आप मुख्य एडमिन पद ${p.full_name} को सौंपना चाहते हैं? आप एडमिन बने रहेंगे (सभी अधिकार के साथ), पर मुख्य एडमिन वे होंगे।`, `Hand over the main admin role to ${p.full_name}? You stay an admin with all rights.`))) return;
+              if (await rpc('transfer_ownership', { p_member: m.id }, 'owner', T('मुख्य एडमिन पद सौंप दिया गया', 'Main admin role handed over'))) setTimeout(() => window.location.reload(), 800);
+            }}>👑 {T('मुख्य एडमिन पद इन्हें सौंपें', 'Make them the main admin')}</Button>
           </section>
         )}
 

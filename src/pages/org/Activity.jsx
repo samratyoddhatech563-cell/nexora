@@ -21,12 +21,22 @@ const LABELS = {
   'document.revoked': ['पत्र रद्द', 'Letter revoked'],
   'group.created': ['ग्रुप बनाया गया', 'Group created'],
   'chat.message_removed': ['एडमिन ने चैट संदेश हटाया', 'Admin removed a chat message'],
+  'notice.posted': ['सूचना भेजी गई', 'Notice posted'],
+  'notice.deleted': ['सूचना हटाई गई', 'Notice deleted'],
+  'survey.created': ['सर्वे भेजा गया', 'Survey posted'],
+  'event.created': ['बैठक/कार्यक्रम बना', 'Event created'],
+  'event.cancelled': ['कार्यक्रम रद्द', 'Event cancelled'],
+  'event.deleted': ['कार्यक्रम हटाया', 'Event deleted'],
+  'task.created': ['कार्य दिया गया', 'Task assigned'],
+  'website.saved': ['वेबसाइट बदली गई', 'Website updated'],
+  'invitation.bulk_created': ['Excel सूची से आमंत्रण बने', 'Invites created from Excel'],
+  'org.ownership_transferred': ['मुख्य एडमिन पद सौंपा गया', 'Main admin role handed over'],
 };
 
 export function actionLabel(l, T) {
   const e = LABELS[l.action];
   const base = e ? T(e[0], e[1]) : l.action;
-  const extra = l.meta?.no || l.meta?.card_no || l.meta?.doc_no || l.meta?.status || (l.meta?.to ? `→ ${l.meta.to}` : '');
+  const extra = l.meta?.no || l.meta?.card_no || l.meta?.doc_no || l.meta?.status || l.meta?.title || (l.meta?.count ? `${l.meta.count}` : '') || (l.meta?.to ? `→ ${l.meta.to}` : '');
   return extra ? `${base} · ${extra}` : base;
 }
 

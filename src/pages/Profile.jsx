@@ -75,6 +75,11 @@ export default function Profile() {
       {!profile.is_super_admin && (
         <Link to="/claim" className="mt-2 text-center text-sm text-muted underline">{T('NEXORA प्लेटफॉर्म एडमिन कोड डालें', 'Enter NEXORA platform admin code')}</Link>
       )}
+      <div className="mt-4 flex flex-wrap justify-center gap-4 border-t border-line pt-4 text-sm">
+        <Link to="/privacy" className="text-brand">{T('गोपनीयता नीति', 'Privacy policy')}</Link>
+        <Link to="/terms" className="text-brand">{T('उपयोग की शर्तें', 'Terms of use')}</Link>
+        <Link to="/delete-account" className="text-red-600">{T('खाता हटाएँ', 'Delete account')}</Link>
+      </div>
     </form>
   );
 }

@@ -64,6 +64,17 @@ export default function Join() {
     setDone(data);
   }
 
+  if (done?.auto_approved) {
+    return (
+      <Card className="mx-auto max-w-xl text-center">
+        <p className="text-5xl">🎉</p>
+        <h1 className="mt-2 text-2xl font-extrabold">{T('आप सदस्य बन गए!', 'You are now a member!')}</h1>
+        <p className="mt-1 text-lg font-bold text-brand">{done.org_name}</p>
+        <p className="mt-3 text-muted">{T('आपका पद और क्षेत्र संस्था की सूची के अनुसार तय हो गया है।', 'Your post and area were set from the organization’s list.')}</p>
+        <Link to={`/org/${done.org_id}`}><Button className="mt-5 w-full" size="lg">{T('संस्था खोलें', 'Open organization')}</Button></Link>
+      </Card>
+    );
+  }
   if (done) {
     return (
       <Card className="mx-auto max-w-xl text-center">
@@ -112,6 +123,11 @@ export default function Join() {
           </div>
           <div className="mt-3"><StatusBadge map={ORG_STATUS} value={org.status} /></div>
           {org.description && <p className="mt-3 whitespace-pre-line text-muted">{org.description}</p>}
+          {inviteState?.valid && inviteState.preset?.name && (
+            <div className="mt-4"><Notice color="green" title={T(`${inviteState.preset.name} जी, आपको ${inviteState.preset.designation ? `"${inviteState.preset.designation}" पद पर ` : ''}जुड़ने का निजी आमंत्रण मिला है।`, `${inviteState.preset.name}, you have a personal invitation${inviteState.preset.designation ? ` as "${inviteState.preset.designation}"` : ''}.`)}>
+              {T('अपनी प्रोफाइल में वही मोबाइल नंबर रखें जो संस्था के पास है — तब आप तुरंत सदस्य बन जाएँगे।', 'Keep the same mobile number in your profile as the organization has — then you join instantly.')}
+            </Notice></div>
+          )}
 
           {!org.accepting && <div className="mt-4"><Notice>{T('यह संस्था अभी नए सदस्य नहीं ले रही।', 'This organization is not accepting members right now.')}</Notice></div>}
 

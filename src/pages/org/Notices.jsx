@@ -63,7 +63,7 @@ function NoticeBoard({ onChange }) {
   };
 
   return (
-    <div className="grid gap-3">
+    <div className="grid grid-cols-1 gap-3">
       {mgr && <div className="flex justify-end"><Button onClick={() => setEdit({})}>＋ {T('नई सूचना', 'New notice')}</Button></div>}
       {list.loading && !list.data ? <Loading /> : !list.data?.length ? (
         <Empty title={T('अभी कोई सूचना नहीं', 'No notices yet')}>{mgr ? T('ऊपर “नई सूचना” से सभी सदस्यों को सूचना भेजें।', 'Use “New notice” to inform members.') : T('संस्था की सूचनाएँ यहाँ दिखेंगी।', 'Organization notices will appear here.')}</Empty>
@@ -107,7 +107,7 @@ function NoticeView({ n, mgr, onClose, onEdit, onDeleted }) {
   };
   return (
     <Modal open onClose={onClose} title={T('सूचना', 'Notice')} wide>
-      <div className="grid gap-4">
+      <div className="grid grid-cols-1 gap-4">
         <div className="flex flex-wrap items-center gap-2"><B map={CATS} v={n.category} T={T} /><span className="text-sm text-muted">{fmtDateTime(n.created_at)}</span></div>
         <h2 className="text-2xl font-extrabold leading-snug">{n.title}</h2>
         {n.body && <p className="whitespace-pre-wrap text-[17px] leading-relaxed">{n.body}</p>}
@@ -144,7 +144,7 @@ function NoticeForm({ initial, onClose, onSaved }) {
   };
   return (
     <Modal open onClose={onClose} title={isNew ? T('नई सूचना', 'New notice') : T('सूचना बदलें', 'Edit notice')} wide>
-      <div className="grid gap-4">
+      <div className="grid grid-cols-1 gap-4">
         <Field label={T('शीर्षक', 'Title')} required><Input value={f.title} onChange={set('title')} maxLength={200} /></Field>
         <div className="grid gap-3 sm:grid-cols-2">
           <Field label={T('प्रकार', 'Type')}><Select value={f.category} onChange={set('category')} options={Object.entries(CATS).map(([k, v]) => [k, T(v[1], v[2])])} /></Field>
@@ -183,7 +183,7 @@ function Surveys({ onChange }) {
     if (error) toast(errText(error, lang)); else { list.reload(); onChange(); }
   };
   return (
-    <div className="grid gap-3">
+    <div className="grid grid-cols-1 gap-3">
       {mgr && <div className="flex justify-end"><Button onClick={() => setCreate(true)}>＋ {T('नया सर्वे', 'New survey')}</Button></div>}
       {list.loading && !list.data ? <Loading /> : !list.data?.length ? <Empty title={T('अभी कोई सर्वे नहीं', 'No surveys yet')} /> : list.data.map((s) => {
         const done = s.survey_responses.some((r) => r.user_id === user.id);
@@ -334,7 +334,7 @@ function SurveyForm({ onClose, onSaved }) {
   };
   return (
     <Modal open onClose={onClose} title={T('नया सर्वे / राय', 'New survey')} wide>
-      <div className="grid gap-4">
+      <div className="grid grid-cols-1 gap-4">
         <Field label={T('शीर्षक', 'Title')} required><Input value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} maxLength={200} /></Field>
         <Field label={T('विवरण (वैकल्पिक)', 'Description (optional)')}><Textarea rows={2} value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} /></Field>
         {qs.map((q, i) => (
@@ -396,7 +396,7 @@ function Feedback({ onChange }) {
   );
 
   return (
-    <div className="grid gap-4">
+    <div className="grid grid-cols-1 gap-4">
       <Card className="flex flex-wrap items-center justify-between gap-3 bg-brand-soft/60">
         <div><p className="font-bold">{T('अपनी बात संस्था तक पहुँचाएँ', 'Tell the organization')}</p><p className="text-sm text-muted">{T('सुझाव, शिकायत या प्रतिक्रिया — चाहें तो गुमनाम भी।', 'Suggestion, complaint or feedback — anonymously if you like.')}</p></div>
         <Button onClick={() => setForm(true)}>{T('लिखें', 'Write')}</Button>
@@ -405,7 +405,7 @@ function Feedback({ onChange }) {
         <section className="grid gap-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-xl font-bold">{T('सभी सुझाव / शिकायतें', 'All suggestions / complaints')}</h2>
-            <Select className="w-auto" value={filter} onChange={(e) => setFilter(e.target.value)} options={[['open', T('खुली', 'Open')], ['done', T('हल / बंद', 'Resolved / closed')], ['all', T('सभी', 'All')]]} />
+            <Select className="!w-auto" value={filter} onChange={(e) => setFilter(e.target.value)} options={[['open', T('खुली', 'Open')], ['done', T('हल / बंद', 'Resolved / closed')], ['all', T('सभी', 'All')]]} />
           </div>
           {all.error ? <Notice color="red" title={errText(all.error, lang)} /> : all.loading && !all.data ? <Loading /> : !shown.length ? <Empty title={T('कुछ नहीं', 'Nothing here')} /> : shown.map((x) => <Item key={x.id} x={x} manage />)}
         </section>
@@ -436,7 +436,7 @@ function FeedbackForm({ onClose, onSaved }) {
   };
   return (
     <Modal open onClose={onClose} title={T('सुझाव / शिकायत लिखें', 'Write a suggestion / complaint')}>
-      <div className="grid gap-4">
+      <div className="grid grid-cols-1 gap-4">
         <div className="grid grid-cols-3 gap-2">
           {Object.entries(FB_KIND).map(([k, v]) => (
             <button key={k} type="button" onClick={() => setF({ ...f, kind: k })} className={cx('rounded-xl border p-3 font-semibold', f.kind === k ? 'border-brand bg-brand-soft text-brand' : 'border-line')}>{T(v[1], v[2])}</button>
@@ -467,7 +467,7 @@ function FeedbackReply({ x, onClose, onSaved }) {
   };
   return (
     <Modal open onClose={onClose} title={x.ticket_no}>
-      <div className="grid gap-4">
+      <div className="grid grid-cols-1 gap-4">
         <p className="font-bold">{x.subject}</p>
         <Field label={T('स्थिति', 'Status')}><Select value={status} onChange={(e) => setStatus(e.target.value)} options={Object.entries(FB_STATUS).map(([k, v]) => [k, T(v[1], v[2])])} /></Field>
         <Field label={T('जवाब (भेजने वाले को दिखेगा)', 'Reply (shown to the sender)')}><Textarea rows={5} value={text} onChange={(e) => setText(e.target.value)} placeholder={x.admin_reply || ''} /></Field>
