@@ -39,7 +39,7 @@ export default function Letters() {
   const toast = useToast();
   const [params] = useSearchParams();
   const ready = orgReady(org);
-  const [f, setF] = useState({ member: params.get('member') || '', type: 'appointment', title: '', date: todayISO(), body: '' });
+  const [f, setF] = useState({ member: params.get('member') || '', type: params.get('type') || 'appointment', title: '', date: todayISO(), body: '' });
   const [dirty, setDirty] = useState(false);
   const [busy, setBusy] = useState(false);
   const [preview, setPreview] = useState(null);
@@ -66,6 +66,8 @@ export default function Letters() {
     name: m?.profiles?.full_name || '______', member_id: m?.member_code || '______', designation: m?.designation || '______',
     department: m?.department || '—', district: m?.district || '______', state: m?.state || '______', org_name: org.name,
     date: fmtDate(f.date), signatory: org.signatory_name || '', signatory_designation: org.signatory_designation || '',
+    hours: params.get('hours') || '______', days: params.get('days') || '______',
+    from: params.get('from') ? fmtDate(params.get('from')) : '______', to: params.get('to') ? fmtDate(params.get('to')) : '______',
   });
 
   // Fill title and body from the template whenever type/member/date change, unless the admin has edited the text.
